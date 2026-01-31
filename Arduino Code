@@ -1,0 +1,154 @@
+#include <Servo.h>
+
+// Setting the joystick variables
+int base = A0;
+int joint_1 = A1;
+int joint_2 = A2;
+int joint_3 = A3;
+int end_effector = A4;
+
+// Setting up the value variables so they can be mapped by the joystick to the position variables
+int base_value;
+int joint_1_value;
+int joint_2_value;
+int joint_3_value;
+int end_effector_value;
+
+// Setting up current angle variables so that the joystick can move from one spot to another and not track live motion (make sure all servos start at 90 degrees to prevent mismatch of positions)
+int base_angle = 90;
+int joint_1_angle = 90;
+int joint_2_angle = 90;
+int joint_3_angle = 90;
+int end_effector_angle = 90;
+
+// Setting up the position variables
+int base_position;
+int joint_1_position;
+int joint_2_position;
+int joint_3_position;
+int end_effector_position;
+
+// Setting the servo variables
+Servo servobase;
+Servo servo1;
+Servo servo2;
+Servo servo3;
+Servo servo_end;
+
+int deadzone = 50; // prevents tiny joystick movements from triggering servos
+
+// Setting up the step variables
+int base_angle_step;
+int base_value_step;
+int joint_1_angle_step;
+int joint_1_value_step;
+int joint_2_angle_step;
+int joint_2_value_step;
+int joint_3_angle_step;
+int joint_3_value_step;
+int end_effector_angle_step;
+int end_effector_value_step;
+
+void setup() {
+  servobase.attach(6);
+  servo1.attach(7);
+  servo2.attach(8);
+  servo3.attach(9);
+  servo_end.attach(10);
+
+  pinMode(base, INPUT);
+  pinMode(joint_1, INPUT);
+  pinMode(joint_2, INPUT);
+  pinMode(joint_3, INPUT);
+  pinMode(end_effector, INPUT); 
+
+  servobase.write(base_angle);
+  servo1.write(joint_1_angle);
+  servo2.write(joint_2_angle);
+  servo3.write(joint_3_angle);
+  servo_end.write(end_effector_angle);
+}
+
+void loop() {
+  base_value = analogRead(base);
+  joint_1_value = analogRead(joint_1);
+  joint_2_value = analogRead(joint_2);
+  joint_3_value = analogRead(joint_3);
+  end_effector_value = analogRead(end_effector);
+
+  // remember center is 510, sides are 0 and 1023
+  // servo_position = map(source, source lower limit, source upper limit, servo lower limit, servo upper limit) 
+  // this maps the values of the joystick module to the servo
+
+  if ((base_value - 510) > deadzone) {
+    base_value_step = base_value - 510;
+    base_angle_step = map(base_value_step, 0, 513, 1, 5);
+    base_angle += base_angle_step;
+    base_angle = constrain(base_angle, 0, 180);
+    servobase.write(base_angle);
+  } else if ((base_value - 510) < -deadzone) {
+    base_value_step = 510 - base_value;
+    base_angle_step = map(base_value_step, 0, 513, 1, 5);
+    base_angle -= base_angle_step;
+    base_angle = constrain(base_angle, 0, 180);
+    servobase.write(base_angle);
+  }
+  
+  if ((joint_1_value - 510) > deadzone) {
+    joint_1_value_step = joint_1_value - 510;
+    joint_1_angle_step = map(joint_1_value_step, 0, 513, 1, 5);
+    joint_1_angle += joint_1_angle_step;
+    joint_1_angle = constrain(joint_1_angle, 0, 180);
+    servo1.write(joint_1_angle);
+  } else if ((joint_1_value - 510) < -deadzone) {
+    joint_1_value_step = 510 - joint_1_value;
+    joint_1_angle_step = map(joint_1_value_step, 0, 513, 1, 5);
+    joint_1_angle -= joint_1_angle_step;
+    joint_1_angle = constrain(joint_1_angle, 0, 180);
+    servo1.write(joint_1_angle);
+  }
+
+  if ((joint_2_value - 510) > deadzone) {
+    joint_2_value_step = joint_2_value - 510;
+    joint_2_angle_step = map(joint_2_value_step, 0, 513, 1, 5);
+    joint_2_angle += joint_2_angle_step;
+    joint_2_angle = constrain(joint_2_angle, 0, 180);
+    servo2.write(joint_2_angle);
+  } else if ((joint_2_value - 510) < -deadzone) {
+    joint_2_value_step = 510 - joint_2_value;
+    joint_2_angle_step = map(joint_2_value_step, 0, 513, 1, 5);
+    joint_2_angle -= joint_2_angle_step;
+    joint_2_angle = constrain(joint_2_angle, 0, 180);
+    servo2.write(joint_2_angle);
+  }
+  
+  if ((joint_3_value - 510) > deadzone) {
+    joint_3_value_step = joint_3_value - 510;
+    joint_3_angle_step = map(joint_3_value_step, 0, 513, 1, 5);
+    joint_3_angle += joint_3_angle_step;
+    joint_3_angle = constrain(joint_3_angle, 0, 180);
+    servo3.write(joint_3_angle);
+  } else if ((joint_3_value - 510) < -deadzone) {
+    joint_3_value_step = 510 - joint_3_value;
+    joint_3_angle_step = map(joint_3_value_step, 0, 513, 1, 5);
+    joint_3_angle -= joint_3_angle_step;
+    joint_3_angle = constrain(joint_3_angle, 0, 180);
+    servo3.write(joint_3_angle);
+  }
+
+  if ((end_effector_value - 510) > deadzone) {
+    end_effector_value_step = end_effector_value - 510;
+    end_effector_angle_step = map(end_effector_value_step, 0, 513, 1, 5);
+    end_effector_angle += end_effector_angle_step;
+    end_effector_angle = constrain(end_effector_angle, 0, 180);
+    servo_end.write(end_effector_angle);
+  } else if ((end_effector_value - 510) < -deadzone) {
+    end_effector_value_step = 510 - end_effector_value;
+    end_effector_angle_step = map(end_effector_value_step, 0, 513, 1, 5);
+    end_effector_angle -= end_effector_angle_step;
+    end_effector_angle = constrain(end_effector_angle, 0, 180);
+    servo_end.write(end_effector_angle);
+  }
+  
+  delay(20); // safety delay
+}
